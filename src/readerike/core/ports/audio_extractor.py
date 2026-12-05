@@ -14,12 +14,16 @@ class IAudioExtractor(ABC):
     """
 
     @abstractmethod
-    def extract(self, video: Video, output_path: Path) -> Path:
+    def extract(self, video: Video, output_path: Path, audio_track: int | None = None) -> Path:
         """Extract audio from *video* and write it to *output_path*.
 
         Args:
             video: The source video entity.
             output_path: Desired destination for the audio file.
+            audio_track: 0-based index among the video's audio streams
+                         (e.g. to pick an English dub over the original
+                         Japanese track). None selects the default/first
+                         audio stream.
 
         Returns:
             The actual path where the audio was written (may differ from

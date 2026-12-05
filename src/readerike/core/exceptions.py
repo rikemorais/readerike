@@ -15,3 +15,7 @@ class TranscriptionError(ReaderIkeError):
 
 class RepositoryError(ReaderIkeError):
     """Raised when persisting or retrieving a transcription fails."""
+
+
+class TranslationError(ReaderIkeError):
+    """Raised when translating a transcription to another language fails."""

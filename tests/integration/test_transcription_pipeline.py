@@ -28,10 +28,11 @@ def _make_whisper_raw_result() -> dict:
 
 def _setup_ffmpeg_mock(mock_stream: MagicMock) -> None:
     """Configure mock_stream so that run() creates a WAV at the path given to output()."""
-    mock_stream.output.return_value = mock_stream
-    mock_stream.overwrite_output.return_value = mock_stream
-    mock_stream.run.side_effect = lambda **_: _create_dummy_wav(
-        Path(mock_stream.output.call_args[0][0])
+    audio_stream = mock_stream.audio
+    audio_stream.output.return_value = audio_stream
+    audio_stream.overwrite_output.return_value = audio_stream
+    audio_stream.run.side_effect = lambda **_: _create_dummy_wav(
+        Path(audio_stream.output.call_args[0][0])
     )
 
 

@@ -69,6 +69,10 @@ dmypy.json
 ehthumbs.db
 Thumbs.db
 
+# Frontend (Next.js)
+node_modules/
+.next/
+
 # Project specific
 *.mp4
 *.mp3

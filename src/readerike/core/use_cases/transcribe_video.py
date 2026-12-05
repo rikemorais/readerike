@@ -36,6 +36,7 @@ class TranscribeVideoUseCase:
         video_path: Path,
         output_dir: Path,
         language: str | None = None,
+        audio_track: int | None = None,
     ) -> Transcription:
         """Transcribe a video file end-to-end.
 
@@ -49,6 +50,9 @@ class TranscribeVideoUseCase:
             video_path: Path to the input video.
             output_dir: Directory where the transcription file will be saved.
             language: Optional language hint passed to the transcription engine.
+            audio_track: 0-based index of the audio stream to extract, for
+                         videos with multiple tracks (e.g. dubs). None uses
+                         the default/first audio stream.
 
         Returns:
             A fully populated Transcription entity.
@@ -61,8 +65,8 @@ class TranscribeVideoUseCase:
         with tempfile.TemporaryDirectory() as tmp_dir:
             audio_path = Path(tmp_dir) / f"{video.stem}.wav"
 
-            logger.debug("Extracting audio to: %s", audio_path)
-            audio_path = self._audio_extractor.extract(video, audio_path)
+            logger.debug("Extracting audio to: %s (track=%s)", audio_path, audio_track)
+            audio_path = self._audio_extractor.extract(video, audio_path, audio_track=audio_track)
 
             logger.debug("Transcribing audio with language=%s", language or "auto")
             transcription = self._transcriber.transcribe(audio_path, language)

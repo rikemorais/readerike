@@ -49,14 +49,16 @@ export function JobCard({ job, onDelete }: Props) {
       )}
 
       <div className="mt-4 flex gap-2">
-        {status === "completed" && (
-          <Link
-            href={`/jobs/${job.id}`}
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-          >
-            View transcript
-          </Link>
-        )}
+        <Link
+          href={`/jobs/${job.id}`}
+          className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+        >
+          {status === "completed"
+            ? "View transcript"
+            : status === "failed"
+              ? "View error"
+              : "View progress"}
+        </Link>
         <button
           onClick={() => onDelete(job.id)}
           className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50"

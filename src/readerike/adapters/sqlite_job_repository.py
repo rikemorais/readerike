@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     video_path        TEXT NOT NULL,
     language          TEXT,
     model_name        TEXT NOT NULL DEFAULT 'base',
+    audio_track       INTEGER,
+    source            TEXT NOT NULL DEFAULT 'whisper',
+    subtitle_track    INTEGER,
     status            TEXT NOT NULL DEFAULT 'pending',
     created_at        TEXT NOT NULL,
     completed_at      TEXT,
@@ -27,6 +30,15 @@ CREATE TABLE IF NOT EXISTS jobs (
     transcription_json TEXT
 )
 """
+
+# Columns added after the initial release — applied via ALTER TABLE for
+# databases created before the column existed (CREATE TABLE IF NOT EXISTS
+# is a no-op against an already-existing table).
+_MIGRATIONS: list[tuple[str, str]] = [
+    ("audio_track", "ALTER TABLE jobs ADD COLUMN audio_track INTEGER"),
+    ("source", "ALTER TABLE jobs ADD COLUMN source TEXT NOT NULL DEFAULT 'whisper'"),
+    ("subtitle_track", "ALTER TABLE jobs ADD COLUMN subtitle_track INTEGER"),
+]
 
 
 def _parse_dt(value: str | None) -> datetime | None:
@@ -62,6 +74,9 @@ def _row_to_job(row: aiosqlite.Row) -> Job:
         video_path=Path(row["video_path"]),
         language=row["language"],
         model_name=row["model_name"],
+        audio_track=row["audio_track"],
+        source=row["source"],
+        subtitle_track=row["subtitle_track"],
         status=JobStatus(row["status"]),
         created_at=_parse_dt(row["created_at"]) or datetime.now(timezone.utc),
         completed_at=_parse_dt(row["completed_at"]),
@@ -92,9 +107,17 @@ class SQLiteJobRepository(IJobRepository):
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
 
     async def initialize(self) -> None:
-        """Create the jobs table if it doesn't exist."""
+        """Create the jobs table if it doesn't exist, and apply migrations."""
         async with aiosqlite.connect(self._db_path) as db:
             await db.execute(CREATE_TABLE_SQL)
+            await db.commit()
+
+            async with db.execute("PRAGMA table_info(jobs)") as cursor:
+                existing_columns = {row[1] async for row in cursor}
+            for column, alter_sql in _MIGRATIONS:
+                if column not in existing_columns:
+                    await db.execute(alter_sql)
+                    logger.info("Migrated jobs table: added column '%s'", column)
             await db.commit()
         logger.debug("SQLiteJobRepository initialized at %s", self._db_path)
 
@@ -106,9 +129,11 @@ class SQLiteJobRepository(IJobRepository):
             await db.execute(
                 """
                 INSERT INTO jobs (id, video_filename, video_path, language, model_name,
-                                  status, created_at, completed_at, error, transcription_json)
+                                  audio_track, source, subtitle_track, status, created_at,
+                                  completed_at, error, transcription_json)
                 VALUES (:id, :video_filename, :video_path, :language, :model_name,
-                        :status, :created_at, :completed_at, :error, :transcription_json)
+                        :audio_track, :source, :subtitle_track, :status, :created_at,
+                        :completed_at, :error, :transcription_json)
                 ON CONFLICT(id) DO UPDATE SET
                     status             = excluded.status,
                     completed_at       = excluded.completed_at,
@@ -121,6 +146,9 @@ class SQLiteJobRepository(IJobRepository):
                     "video_path": str(job.video_path),
                     "language": job.language,
                     "model_name": job.model_name,
+                    "audio_track": job.audio_track,
+                    "source": job.source,
+                    "subtitle_track": job.subtitle_track,
                     "status": job.status.value,
                     "created_at": job.created_at.isoformat(),
                     "completed_at": job.completed_at.isoformat() if job.completed_at else None,

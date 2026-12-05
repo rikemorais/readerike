@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getJob } from "@/lib/api";
 import { useJobWebSocket } from "@/hooks/useJobWebSocket";
 import { ProgressBadge } from "@/components/ProgressBadge";
+import { StatsPanel } from "@/components/StatsPanel";
 import { TranscriptViewer } from "@/components/TranscriptViewer";
 import type { Job } from "@/types";
 
@@ -91,6 +92,12 @@ export default function JobPage() {
             />
           </div>
           <p className="text-xs text-blue-600">{ws.pct}%</p>
+
+          {ws.stats && (
+            <div className="border-t border-blue-100 pt-3">
+              <StatsPanel stats={ws.stats} />
+            </div>
+          )}
         </div>
       )}
 

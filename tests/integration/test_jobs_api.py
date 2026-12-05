@@ -9,7 +9,7 @@ from httpx import ASGITransport, AsyncClient
 
 from readerike.adapters.sqlite_job_repository import SQLiteJobRepository
 from readerike.api.app import create_app
-from readerike.api.dependencies import get_job_repository, get_settings, get_use_case
+from readerike.api.dependencies import get_job_repository, get_settings, get_use_case_factory
 from readerike.core.entities.job import Job, JobStatus
 from readerike.core.entities.transcription import Transcription, TranscriptionSegment
 from readerike.infrastructure.config import Settings
@@ -82,7 +82,7 @@ async def client(
 
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_job_repository] = lambda: repo
-    app.dependency_overrides[get_use_case] = lambda: mock_use_case
+    app.dependency_overrides[get_use_case_factory] = lambda: lambda model_name: mock_use_case
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac

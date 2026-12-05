@@ -14,8 +14,18 @@ class Settings(BaseSettings):
     """
 
     # Whisper
-    whisper_model: str = Field(default="base", description="Whisper model size")
+    whisper_model: str = Field(default="large", description="Whisper model size")
     whisper_device: str = Field(default="cpu", description="Torch device (cpu/cuda)")
+    whisper_model_dir: Path | None = Field(
+        default=None,
+        validation_alias="WHISPER_MODEL_DIR",
+        description=(
+            "Directory to cache downloaded Whisper model weights (passed as "
+            "whisper's download_root). Set so re-created containers reuse an "
+            "already-downloaded model instead of re-downloading it. Defaults "
+            "to whisper's own cache dir (~/.cache/whisper) when unset."
+        ),
+    )
 
     # Output
     output_dir: Path = Field(default=Path("outputs"), description="Default output directory")
