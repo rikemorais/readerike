@@ -21,23 +21,34 @@ class WhisperTranscriber(ITranscriber):
     avoiding the overhead of reloading weights for batch processing.
     """
 
-    def __init__(self, model_name: str = "base", device: str = "cpu") -> None:
+    def __init__(
+        self, model_name: str = "base", device: str = "cpu", download_root: str | None = None
+    ) -> None:
         """Load the Whisper model into memory.
 
         Args:
             model_name: Whisper model size. See WHISPER_MODELS for valid values.
                         Defaults to 'base' which balances speed and accuracy.
             device: Torch device ('cpu' or 'cuda'). Use 'cuda' for GPU acceleration.
+            download_root: Directory to cache downloaded model weights. Pass a
+                           path on a persistent volume so re-created containers
+                           reuse it instead of re-downloading. Defaults to
+                           Whisper's own cache dir (~/.cache/whisper) when None.
         """
         if model_name not in WHISPER_MODELS:
             raise ValueError(f"Invalid model '{model_name}'. Choose from: {WHISPER_MODELS}")
 
-        logger.info("Loading Whisper model '%s' on device '%s'", model_name, device)
+        logger.info(
+            "Loading Whisper model '%s' on device '%s' (download_root=%s)",
+            model_name,
+            device,
+            download_root or "default",
+        )
 
         try:
             import whisper  # imported lazily to avoid mandatory dependency at import time
 
-            self._model = whisper.load_model(model_name, device=device)
+            self._model = whisper.load_model(model_name, device=device, download_root=download_root)
             self._model_name = model_name
         except ImportError as exc:
             raise ImportError(

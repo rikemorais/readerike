@@ -15,7 +15,7 @@ services:
         source: ${OUTPUT_DIR:-./output}
         target: /output
     environment:
-      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      WHISPER_MODEL: ${WHISPER_MODEL:-large}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       OUTPUT_DIR: /output
     command: ["--help"]
@@ -30,12 +30,13 @@ services:
       - uploads:/uploads
       - output:/output
       - whisper-models:/models
+      - translation-models:/home/appuser/.local/share/argos-translate
       - ./data:/data
     environment:
       READERIKE_UPLOAD_DIR: /uploads
       READERIKE_OUTPUT_DIR: /output
       READERIKE_DB_PATH: /data/readerike.db
-      READERIKE_WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      READERIKE_WHISPER_MODEL: ${WHISPER_MODEL:-large}
       READERIKE_CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000"]}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     healthcheck:
@@ -58,6 +59,8 @@ services:
 
 volumes:
   whisper-models:
+    driver: local
+  translation-models:
     driver: local
   uploads:
     driver: local

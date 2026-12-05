@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { wsUrl } from "@/lib/api";
-import type { Job, WsEvent } from "@/types";
+import type { Job, SystemStats, WsEvent } from "@/types";
 
 export type WsState = {
   step: string | null;
   pct: number;
   completed: Job | null;
   error: string | null;
+  stats: SystemStats | null;
 };
 
 export function useJobWebSocket(
@@ -20,6 +21,7 @@ export function useJobWebSocket(
     pct: 0,
     completed: null,
     error: null,
+    stats: null,
   });
   const wsRef = useRef<WebSocket | null>(null);
 
@@ -32,6 +34,9 @@ export function useJobWebSocket(
       const data = JSON.parse(ev.data as string) as WsEvent;
       if (data.event === "progress") {
         setState((s) => ({ ...s, step: data.step, pct: data.pct }));
+      } else if (data.event === "stats") {
+        const { event: _event, ...stats } = data;
+        setState((s) => ({ ...s, stats }));
       } else if (data.event === "completed") {
         setState((s) => ({ ...s, completed: data.job, pct: 100 }));
         ws.close();

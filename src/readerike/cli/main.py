@@ -37,12 +37,21 @@ console = Console()
     default=None,
     help="Whisper model size (tiny/base/small/medium/large). Defaults to READERIKE_WHISPER_MODEL.",
 )
+@click.option(
+    "--audio-track",
+    "-t",
+    type=int,
+    default=None,
+    help="0-based audio stream index to transcribe, for videos with multiple "
+    "tracks (e.g. an English dub). Defaults to the first audio stream.",
+)
 @click.option("--verbose", "-v", is_flag=True, help="Enable debug logging.")
 def app(
     video: Path,
     output_dir: Path | None,
     language: str | None,
     model: str | None,
+    audio_track: int | None,
     verbose: bool,
 ) -> None:
     """Transcribe a VIDEO file using Whisper and save the result as JSON."""
@@ -57,7 +66,11 @@ def app(
         transient=True,
     ) as progress:
         progress.add_task("Loading Whisper model…", total=None)
-        transcriber = WhisperTranscriber(model_name=resolved_model, device=settings.whisper_device)
+        transcriber = WhisperTranscriber(
+            model_name=resolved_model,
+            device=settings.whisper_device,
+            download_root=str(settings.whisper_model_dir) if settings.whisper_model_dir else None,
+        )
 
     use_case = TranscribeVideoUseCase(
         audio_extractor=FFmpegAudioExtractor(),
@@ -71,7 +84,7 @@ def app(
         transient=True,
     ) as progress:
         progress.add_task(f"Transcribing {video.name}…", total=None)
-        transcription = use_case.execute(video, resolved_output, language)
+        transcription = use_case.execute(video, resolved_output, language, audio_track)
 
     console.print(f"\n[bold green]Done![/bold green] {transcription.word_count} words transcribed.")
     console.print(f"Language: [cyan]{transcription.language}[/cyan]")

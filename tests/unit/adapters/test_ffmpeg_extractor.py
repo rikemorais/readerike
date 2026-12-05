@@ -52,14 +52,15 @@ class TestFFmpegAudioExtractor:
         with patch("ffmpeg.input") as mock_input:
             mock_stream = MagicMock()
             mock_input.return_value = mock_stream
-            mock_stream.output.return_value = mock_stream
-            mock_stream.overwrite_output.return_value = mock_stream
-            mock_stream.run.return_value = None
+            audio_stream = mock_stream.audio
+            audio_stream.output.return_value = audio_stream
+            audio_stream.overwrite_output.return_value = audio_stream
+            audio_stream.run.return_value = None
 
             extractor.extract(video, output)
 
         mock_input.assert_called_once_with(str(tmp_video))
-        call_kwargs = mock_stream.output.call_args[1]
+        call_kwargs = audio_stream.output.call_args[1]
         assert call_kwargs["ar"] == 16_000
         assert call_kwargs["ac"] == 1
         assert call_kwargs["acodec"] == "pcm_s16le"
@@ -76,9 +77,10 @@ class TestFFmpegAudioExtractor:
         with patch("ffmpeg.input") as mock_input:
             mock_stream = MagicMock()
             mock_input.return_value = mock_stream
-            mock_stream.output.return_value = mock_stream
-            mock_stream.overwrite_output.return_value = mock_stream
-            mock_stream.run.side_effect = ffmpeg_lib.Error("ffmpeg", None, b"no audio stream")
+            audio_stream = mock_stream.audio
+            audio_stream.output.return_value = audio_stream
+            audio_stream.overwrite_output.return_value = audio_stream
+            audio_stream.run.side_effect = ffmpeg_lib.Error("ffmpeg", None, b"no audio stream")
 
             with pytest.raises(AudioExtractionError, match="FFmpeg failed"):
                 extractor.extract(video, output)

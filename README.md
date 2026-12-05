@@ -46,7 +46,7 @@ Para parar: `Ctrl+C` → `docker compose down`
 | `medium` | ~5 GB | ⚡ | ★★★★★ |
 | `large` | ~10 GB | 🐢 | ★★★★★ |
 
-O padrão é `base`. Para mudar:
+O padrão é `large` (melhor qualidade). Para mudar:
 
 ```bash
 WHISPER_MODEL=small docker compose up
@@ -59,14 +59,14 @@ WHISPER_MODEL=small docker compose up
 Crie um arquivo `.env` na raiz do projeto para sobrescrever os padrões:
 
 ```env
-WHISPER_MODEL=base
+WHISPER_MODEL=large
 LOG_LEVEL=INFO
 CORS_ORIGINS=["http://localhost:3000"]
 ```
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `WHISPER_MODEL` | `base` | Modelo Whisper |
+| `WHISPER_MODEL` | `large` | Modelo Whisper |
 | `LOG_LEVEL` | `INFO` | Nível de log (`DEBUG`, `INFO`, `WARNING`) |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | Origens permitidas no CORS (JSON array) |
 
