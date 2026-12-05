@@ -8,7 +8,7 @@ as a selectable track, alongside whatever tracks the source already had.
 """
 
 import logging
-import subprocess
+import subprocess  # nosec B404 - lista fixa de argumentos, sem shell
 from pathlib import Path
 
 from readerike.adapters.ffmpeg_extractor import probe_subtitle_tracks
@@ -88,7 +88,7 @@ def mux_subtitle(
     logger.debug("Muxing subtitle into %s: %s", video_path, " ".join(cmd))
     # Argument list is built here from Paths and fixed flags; no shell, no
     # user-controlled string interpolation.
-    result = subprocess.run(cmd, capture_output=True, check=False)  # noqa: S603
+    result = subprocess.run(cmd, capture_output=True, check=False)  # noqa: S603  # nosec B603
     if result.returncode != 0:
         raise AudioExtractionError(
             f"FFmpeg failed to mux subtitle into {video_path}: "
